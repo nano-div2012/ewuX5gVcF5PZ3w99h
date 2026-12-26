@@ -1,6 +1,10 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
-  "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "appName": "LAPORAN GAJIHAN KHM STORE",
+  "packageName": "com.web2apk.laporangajihankhmstoqr2g",
+  "orientation": "portrait",
+  "permissions": [
+    "camera",
+    "location",
+    "vibrate"
+  ]
 }

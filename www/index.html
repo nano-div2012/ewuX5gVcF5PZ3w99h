@@ -1,11 +1,240 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eee7d8">
+<title>Konveksi 2027</title>
+<style>
+:root{--ivory:#f4efe4;--cream:#fffaf0;--ink:#332d25;--brown:#725b43;--gold:#b38a4b;--line:#d8cbb7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#e8dfcf;color:var(--ink)}
+.app{max-width:760px;margin:auto;min-height:100vh;background-color:#f4efe4;background-image:url("assets/background.jpg");background-position:center top;background-size:100% auto;background-repeat:no-repeat;padding:18px 14px 28px}
+.hero{min-height:260px;display:flex;align-items:flex-end;padding:16px 8px 22px}
+.hero h1{margin:0;font-size:clamp(2.6rem,10vw,4.5rem);line-height:.88;font-weight:1000;letter-spacing:-2px;text-transform:uppercase;color:#fffaf0;-webkit-text-stroke:1px #725b43;text-shadow:0 3px 0 #725b43,0 6px 16px #35271999}
+.hero h1 span{display:block;color:#e8c98f;-webkit-text-stroke:1px #725b43}
+.tag{display:inline-block;margin:12px 0 0;padding:5px 10px;border-radius:20px;background:#fffaf0dd;color:#574633;font-weight:750;font-style:italic}
+.panel{background:rgba(255,250,240,.88);border:1px solid #d7c8b2;border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 7px 22px #59452a20;backdrop-filter:blur(8px)}
+h2{font-size:1.12rem;margin:0 0 12px;letter-spacing:.3px;color:#594633}
+.field{display:grid;grid-template-columns:minmax(110px, .9fr) 1.4fr;align-items:center;gap:10px;margin:9px 0}
+label{font-weight:750;font-size:.93rem;color:#554633}
+input,select{width:100%;min-width:0;border:1px solid #d7c8b2;border-radius:12px;padding:13px 12px;font-size:1rem;background:#fffdf8;color:#332d25;outline:2px solid transparent}
+input:focus,select:focus{outline-color:#c6a36e}
+.unit{display:grid;grid-template-columns:1fr 58px;gap:7px}.unit b{display:grid;place-items:center;border-radius:10px;background:#806747;color:#fffaf0}
+.totalrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border-radius:13px;margin:9px 0;font-weight:850}
+.total{background:linear-gradient(90deg,#d9c39d,#f3e7ce);color:#40311f}
+.deduction{background:linear-gradient(90deg,#a95f55,#d99a87);color:#fffaf5}
+.remaining{background:linear-gradient(90deg,#c6b5a0,#eee3d4);color:#3d3024}
+.aggregate{background:linear-gradient(90deg,#806747,#c8ad83);color:#fffaf0}
+.amount{font-size:1.2rem;text-align:right;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:11px;padding:12px 15px;font-weight:800;font-size:.96rem;color:#fffaf0;background:linear-gradient(135deg,#9b7a4f,#6c5235);cursor:pointer}
+button:active{transform:scale(.98)}button.secondary{background:#827766}button.danger{background:#a94e43}button.green{background:#657b55}
+.model-card{border:1px solid #d5c5ae;border-radius:15px;padding:12px;margin:12px 0;background:#f7f0e4}
+.model-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.model-head strong{font-size:1rem;color:#806747}
+.model-card .field{grid-template-columns:110px 1fr}
+.model-card .totalrow{margin:7px 0;padding:10px 12px}
+.calc-title{display:flex;align-items:center;justify-content:space-between}
+.calc-display{width:100%;font-size:1.7rem;text-align:right;font-weight:800;padding:16px;border-radius:12px;background:#fffdf8;color:#332d25;margin:6px 0 12px}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keypad button{font-size:1.25rem;padding:16px 8px;background:linear-gradient(#a99b86,#786b59);border:1px solid #c7b9a4;box-shadow:inset 0 1px #ffffff80}
+.keypad .op{background:linear-gradient(#9b7a4f,#6c5235)}.keypad .clear{background:linear-gradient(#c98d48,#a9652d)}.keypad .equals{background:linear-gradient(#84936b,#5d7048)}
+.note{font-size:.8rem;color:#786b59;margin:10px 2px 0;line-height:1.5}
+
+.navslides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px;position:sticky;top:0;z-index:5;padding:6px;border-radius:15px;background:#f4efe4ee;backdrop-filter:blur(8px);box-shadow:0 3px 12px #59452a22}
+.navslides button{background:#d8cbb7;color:#594633}.navslides button.active{background:linear-gradient(135deg,#9b7a4f,#6c5235);color:#fffaf0}
+.slide{display:none}.slide.active{display:block}.weekbar{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin:10px 0}.weekbar button{padding:10px}.weeklabel{text-align:center;background:#fffdf8;border:1px solid #d7c8b2;padding:11px 5px;border-radius:12px;font-weight:800;color:#594633}
+.tablewrap{overflow-x:auto;border:1px solid #d7c8b2;border-radius:12px;background:#fffdf8}table{border-collapse:collapse;width:100%;min-width:650px;font-size:.84rem;color:#332d25}th,td{padding:9px 8px;border-bottom:1px solid #e6dac8;text-align:left;white-space:nowrap}th{background:#806747;color:#fffaf0}td.num,th.num{text-align:right}.empty{text-align:center;padding:24px;color:#827766}
+.week-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.week-summary .totalrow{display:block;margin:0;padding:11px}.week-summary .amount{display:block;text-align:left;margin-top:5px}.history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:430px){.week-summary{grid-template-columns:1fr 1fr}th,td{padding:8px 6px}}
+
+@media(max-width:430px){.app{padding:12px 10px}.hero{min-height:220px}.field{grid-template-columns:105px 1fr;gap:7px}label{font-size:.83rem}.panel{padding:11px}.model-card .field{grid-template-columns:95px 1fr}.totalrow{font-size:.9rem}.amount{font-size:1.05rem}}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
-</body>
-</html>
+<body>
+<main class="app">
+  <header class="hero"><div><h1>KONVEKSI<span>2027</span></h1><p class="tag">Hitung lebih mudah dan akurat</p></div></header>
+  <nav class="navslides" aria-label="Navigasi halaman">
+    <button class="active" data-slide="inputSlide">1. Input Transaksi</button>
+    <button data-slide="historySlide">2. Riwayat Mingguan</button>
+  </nav>
+  <div id="inputSlide" class="slide active">
+  <section class="panel">
+    <h2>📋 DATA PRODUKSI</h2>
+    <div class="field"><label>Tanggal Transaksi</label><input id="transactionDate" type="date"></div>
+    <div id="models"></div>
+    <div class="actions">
+      <button id="add">＋ Tambah Model</button>
+      <button class="secondary" id="reset">Reset Form</button>
+      <button class="green" id="saveTransaction">💾 Simpan Transaksi</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>📊 REKAP KESELURUHAN</h2>
+    <div class="totalrow total"><span>Total Uang (sebelum kasbon)</span><span class="amount" id="grandTotal">Rp 0</span></div>
+    <div class="totalrow deduction"><span>Total Kasbon</span><span class="amount" id="grandKasbon">Rp 0</span></div>
+    <div class="totalrow remaining"><span>Total Sisa Uang</span><span class="amount" id="grandSisa">Rp 0</span></div>
+    <div class="totalrow aggregate"><span>Total Karyawan, Model dan Jumlah</span><span class="amount" id="grandModels">0 karyawan • 0 model • 0 kodi</span></div>
+  </section>
+  <section class="panel">
+    <div class="calc-title"><h2>🧮 KALKULATOR</h2><button class="secondary" id="calcClear">AC</button></div>
+    <input id="display" class="calc-display" value="0" readonly aria-label="Layar kalkulator">
+    <div class="keypad" id="keys">
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="/">÷</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="*">×</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="-">−</button>
+      <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">.</button><button class="op" data-k="+">+</button>
+      <button class="secondary" data-k="back">⌫</button><button class="clear" data-k="C">C</button><button class="equals" style="grid-column:span 2" data-k="=">=</button>
+    </div>
+    <p class="note">Perhitungan otomatis: Total = jumlah kodi × harga per kodi. Sisa = total − kasbon. Rekap menjumlahkan semua model yang dimasukkan.</p>
+  </section>
+  <section class="panel" aria-label="Rekap pengeluaran gaji karyawan">
+    <h2>💰 TOTAL PENGELUARAN GAJI KARYAWAN</h2>
+    <div class="totalrow total"><span>Total Gaji Sebelum Kasbon</span><span class="amount" id="salaryGross">Rp 0</span></div>
+    <div class="totalrow deduction"><span>Total Potongan Kasbon</span><span class="amount" id="salaryKasbon">Rp 0</span></div>
+    <div class="totalrow aggregate"><span>Total Pengeluaran Gaji (Dibayarkan)</span><span class="amount" id="salaryNet">Rp 0</span></div>
+    <p class="note">Jumlah dibayarkan adalah akumulasi seluruh sisa gaji karyawan setelah dikurangi kasbon.</p>
+  </section>
+  </div>
+  <div id="historySlide" class="slide">
+    <section class="panel">
+      <h2>🗓️ RIWAYAT TRANSAKSI PER MINGGU</h2>
+      <div class="weekbar">
+        <button id="prevWeek" aria-label="Minggu sebelumnya">‹</button>
+        <div class="weeklabel" id="weekLabel">Minggu berjalan</div>
+        <button id="nextWeek" aria-label="Minggu berikutnya">›</button>
+      </div>
+      <div class="week-summary">
+        <div class="totalrow total"><span>Total Gaji</span><span class="amount" id="weekGross">Rp 0</span></div>
+        <div class="totalrow deduction"><span>Potongan Kasbon</span><span class="amount" id="weekKasbon">Rp 0</span></div>
+        <div class="totalrow remaining"><span>Pengeluaran Gaji</span><span class="amount" id="weekNet">Rp 0</span></div>
+        <div class="totalrow aggregate"><span>Jumlah Transaksi</span><span class="amount" id="weekCount">0</span></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>📑 RINCIAN TRANSAKSI</h2>
+      <div class="tablewrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Nama Karyawan</th><th>Model</th><th class="num">Jumlah Kodi</th><th class="num">Harga/Kodi</th><th class="num">Total</th><th class="num">Kasbon</th><th class="num">Sisa</th></tr></thead><tbody id="historyRows"><tr><td colspan="9" class="empty">Belum ada transaksi tersimpan.</td></tr></tbody></table></div>
+      <p class="note">Transaksi dikelompokkan berdasarkan minggu kalender (Senin–Minggu). Simpan transaksi dari Slide 1 agar tercatat di sini.</p>
+    </section>
+    <section class="panel">
+      <h2>📊 REKAP SELURUH MINGGU</h2>
+      <div class="totalrow total"><span>Total Gaji Keseluruhan</span><span class="amount" id="allGross">Rp 0</span></div>
+      <div class="totalrow deduction"><span>Total Kasbon Keseluruhan</span><span class="amount" id="allKasbon">Rp 0</span></div>
+      <div class="totalrow aggregate"><span>Total Pengeluaran Gaji</span><span class="amount" id="allNet">Rp 0</span></div>
+      <div class="history-actions"><button class="danger" id="clearHistory">Hapus Semua Riwayat</button></div>
+    </section>
+  </div>
+</main>
+<script>
+const fmt=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);
+const models=document.getElementById('models');
+const STORAGE_KEY='konveksi2027_weekly_transactions_v1';
+let history=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let weekOffset=0;
+const dateInput=document.getElementById('transactionDate');
+const today=new Date();dateInput.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+let nextId=0;
+function addModel(){
+ const id=++nextId, el=document.createElement('div');el.className='model-card';el.dataset.id=id;
+ el.innerHTML=`
+  <div class="model-head"><strong>MODEL ${id}</strong><button class="danger remove" type="button">Hapus</button></div>
+  <div class="field"><label>Nama Karyawan</label><input class="employee" placeholder="Nama karyawan"></div>
+  <div class="field"><label>Model</label><input class="name" placeholder="Nama model / produk"></div>
+  <div class="field"><label>Jumlah Per kodi</label><div class="unit"><input class="qty" type="number" min="0" step="any" placeholder="Masukkan jumlah"><b>Kodi</b></div></div>
+  <div class="field"><label>Harga Per kodi</label><div class="unit"><input class="price" type="number" min="0" step="any" placeholder="Masukkan harga"><b>Rp</b></div></div>
+  <div class="totalrow total"><span>Total</span><span class="amount subtotal">Rp 0</span></div>
+  <div class="field"><label>Dipotong kasbon</label><div class="unit"><input class="kasbon" type="number" min="0" step="any" placeholder="Masukkan kasbon"><b>Rp</b></div></div>
+  <div class="totalrow remaining"><span>Sisa</span><span class="amount sisa">Rp 0</span></div>`;
+ models.appendChild(el);
+ el.querySelector('.remove').addEventListener('click',()=>{el.remove();renumber();calculate()});
+ el.querySelectorAll('input').forEach(x=>x.addEventListener('input',calculate));
+ calculate();
+}
+function renumber(){[...models.children].forEach((e,i)=>e.querySelector('strong').textContent='MODEL '+(i+1))}
+function calculate(){
+ let total=0,kasbon=0,sisa=0,qty=0;
+ const employees=new Set();
+ [...models.children].forEach(el=>{
+  const employee=el.querySelector('.employee').value.trim();
+  if(employee)employees.add(employee.toLocaleLowerCase('id-ID'));
+  const q=Math.max(0,Number(el.querySelector('.qty').value)||0);
+  const p=Math.max(0,Number(el.querySelector('.price').value)||0);
+  const k=Math.max(0,Number(el.querySelector('.kasbon').value)||0);
+  const t=q*p, r=t-k;
+  el.querySelector('.subtotal').textContent=fmt(t);
+  el.querySelector('.sisa').textContent=fmt(r);
+  total+=t;kasbon+=k;sisa+=r;qty+=q;
+ });
+ document.getElementById('grandTotal').textContent=fmt(total);
+ document.getElementById('grandKasbon').textContent=fmt(kasbon);
+ document.getElementById('grandSisa').textContent=fmt(sisa);
+ document.getElementById('grandModels').textContent=`${employees.size} karyawan • ${models.children.length} model • ${qty.toLocaleString('id-ID')} kodi`;
+ document.getElementById('salaryGross').textContent=fmt(total);
+ document.getElementById('salaryKasbon').textContent=fmt(kasbon);
+ document.getElementById('salaryNet').textContent=fmt(sisa);
+}
+document.getElementById('add').onclick=addModel;
+document.getElementById('reset').onclick=()=>{if(confirm('Hapus semua data model?')){models.innerHTML='';nextId=0;addModel();calculate()}};
+addModel();
+
+// Navigasi dua slide
+ document.querySelectorAll('.navslides button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.navslides button').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.slide').forEach(sl=>sl.classList.toggle('active',sl.id===btn.dataset.slide));
+  if(btn.dataset.slide==='historySlide')renderHistory();
+ }));
+function weekStart(date){const d=new Date(date+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d}
+function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function plusDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function money(n){return fmt(n)}
+function renderHistory(){
+ const selected=weekStart(dateKey(plusDays(weekStart(dateKey(today)),weekOffset*7)));
+ const end=plusDays(selected,6), startKey=dateKey(selected),endKey=dateKey(end);
+ document.getElementById('weekLabel').textContent=`${selected.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})} – ${end.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}`;
+ const rows=history.filter(t=>t.date>=startKey&&t.date<=endKey).flatMap(t=>t.items.map(item=>({...item,date:t.date})));
+ let gross=0,deduction=0,net=0;
+ rows.forEach(r=>{gross+=r.total;deduction+=r.kasbon;net+=r.sisa});
+ document.getElementById('weekGross').textContent=money(gross);document.getElementById('weekKasbon').textContent=money(deduction);document.getElementById('weekNet').textContent=money(net);document.getElementById('weekCount').textContent=rows.length+' baris';
+ const tbody=document.getElementById('historyRows');
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="9" class="empty">Belum ada transaksi pada minggu ini.</td></tr>'}
+ else tbody.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${new Date(r.date+'T12:00:00').toLocaleDateString('id-ID')}</td><td>${escapeHtml(r.employee||'-')}</td><td>${escapeHtml(r.model||'-')}</td><td class="num">${r.qty.toLocaleString('id-ID')}</td><td class="num">${money(r.price)}</td><td class="num">${money(r.total)}</td><td class="num">${money(r.kasbon)}</td><td class="num">${money(r.sisa)}</td></tr>`).join('');
+ const all=history.flatMap(t=>t.items);let ag=0,ak=0,an=0;all.forEach(r=>{ag+=r.total;ak+=r.kasbon;an+=r.sisa});
+ document.getElementById('allGross').textContent=money(ag);document.getElementById('allKasbon').textContent=money(ak);document.getElementById('allNet').textContent=money(an);
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('prevWeek').onclick=()=>{weekOffset--;renderHistory()};document.getElementById('nextWeek').onclick=()=>{weekOffset++;renderHistory()};
+document.getElementById('saveTransaction').onclick=()=>{
+ const date=dateInput.value;if(!date){alert('Pilih tanggal transaksi terlebih dahulu.');return}
+ const items=[...models.children].map(el=>{const qty=Math.max(0,Number(el.querySelector('.qty').value)||0),price=Math.max(0,Number(el.querySelector('.price').value)||0),kasbon=Math.max(0,Number(el.querySelector('.kasbon').value)||0),total=qty*price;return {employee:el.querySelector('.employee').value.trim(),model:el.querySelector('.name').value.trim(),qty,price,total,kasbon,sisa:total-kasbon}}).filter(r=>r.employee||r.model||r.qty||r.price||r.kasbon);
+ if(!items.length){alert('Isi data karyawan atau model terlebih dahulu.');return}
+ history.push({id:Date.now(),date,items});localStorage.setItem(STORAGE_KEY,JSON.stringify(history));
+ weekOffset=0;alert('Transaksi berhasil disimpan ke riwayat mingguan.');
+ document.querySelector('[data-slide="historySlide"]').click();
+};
+document.getElementById('clearHistory').onclick=()=>{if(confirm('Yakin ingin menghapus seluruh riwayat transaksi?')){history=[];localStorage.removeItem(STORAGE_KEY);renderHistory()}};
+
+// Kalkulator mandiri
+const display=document.getElementById('display');let expr='0',fresh=true;
+function show(){display.value=expr}
+function press(k){
+ if(k==='C'){expr='0';fresh=true;show();return}
+ if(k==='back'){expr=expr.length>1?expr.slice(0,-1):'0';show();return}
+ if(k==='='){
+  try{if(!/^[0-9+\-*/. ()]+$/.test(expr))throw 0;let v=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(v))throw 0;expr=String(Math.round(v*1e8)/1e8);fresh=true}catch(e){expr='Error';fresh=true}show();return;
+ }
+ if(expr==='Error')expr='0';
+ if('0123456789.'.includes(k)){
+  if(fresh){expr=(k==='.'?'0.':k);fresh=false}
+  else if(k==='.'&&expr.split(/[+\-*/]/).pop().includes('.'))return;
+  else expr=expr==='0'&&k!=='.'?k:expr+k;
+ }else{
+  if(fresh&&expr!=='0')fresh=false;
+  const last=expr.slice(-1);
+  if('+-*/'.includes(last))expr=expr.slice(0,-1)+k;else expr+=k;
+ }
+ show();
+}
+document.getElementById('keys').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)press(b.dataset.k)});
+document.getElementById('calcClear').onclick=()=>press('C');
+</script>
+</body></html>
